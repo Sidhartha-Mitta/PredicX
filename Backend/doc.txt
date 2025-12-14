@@ -1,0 +1,29 @@
+🔹 Web Framework
+
+fastapi → REST API backend
+
+uvicorn → ASGI server to run FastAPI
+
+🔹 Data Handling
+
+pandas → CSV loading & manipulation
+
+numpy → numerical operations
+
+🔹 Machine Learning
+
+scikit-learn → models, pipelines, preprocessing
+
+joblib → save & load trained models
+
+🔹 Visualization
+
+matplotlib → plots (confusion matrix, residuals)
+
+seaborn → statistical visualizations
+
+🔹 File Upload & Validation
+
+python-multipart → CSV file uploads
+
+pydantic → request/response validation
