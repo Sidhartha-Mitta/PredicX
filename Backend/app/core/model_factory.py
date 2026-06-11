@@ -3,15 +3,25 @@ from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.svm import SVC
 
 def get_model(model_name, problem_type):
+    if problem_type not in {"classification", "regression"}:
+        raise ValueError("Unsupported problem type. Use 'classification' or 'regression'.")
+
     if problem_type == "classification":
-        return {
+        models = {
             "logistic": LogisticRegression(),
             "rf": RandomForestClassifier(),
             "svm": SVC(probability=True)
-        }[model_name]
-
+        }
     else:
-        return {
+        models = {
             "linear": LinearRegression(),
             "rf": RandomForestRegressor()
-        }[model_name]
+        }
+
+    if model_name not in models:
+        raise ValueError(
+            f"Unsupported model '{model_name}' for {problem_type}. "
+            f"Allowed: {', '.join(sorted(models.keys()))}"
+        )
+
+    return models[model_name]

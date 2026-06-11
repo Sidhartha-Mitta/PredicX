@@ -1,0 +1,37 @@
+# Environments
+.env
+.env.local
+.env.*
+
+# Python Cache
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# MLflow run output and artifacts
+**/mlruns/
+mlruns.db
+
+# Storage / App dynamic files
+Backend/storage/
+Backend/app/models/saved_models/
+**/saved_models/
+storage/
+temp_plots/
+
+# Node / Frontend Build
+Frontend/node_modules/
+Frontend/dist/
+node_modules/
+dist/
+
+# OS/System files
+.DS_Store
+Thumbs.db

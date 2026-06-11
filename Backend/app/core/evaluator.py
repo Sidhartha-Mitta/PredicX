@@ -1,4 +1,4 @@
-from sklearn.metrics import accuracy_score, f1_score, root_mean_squared_error, r2_score
+from sklearn.metrics import accuracy_score, f1_score, mean_squared_error, r2_score
 
 def evaluate(model, X_test, y_test, task):
     y_pred = model.predict(X_test)
@@ -10,6 +10,6 @@ def evaluate(model, X_test, y_test, task):
         }
     else:
         return {
-            "rmse": root_mean_squared_error(y_test, y_pred),
+            "rmse": mean_squared_error(y_test, y_pred, squared=False),
             "r2": r2_score(y_test, y_pred)
         }

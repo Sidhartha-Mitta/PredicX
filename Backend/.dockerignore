@@ -1,0 +1,7 @@
+__pycache__
+.venv
+*.pyc
+predicx.db
+mlflow.db
+.env
+storage/

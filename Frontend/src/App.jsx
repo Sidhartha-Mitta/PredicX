@@ -1,91 +1,127 @@
-import Upload from './components/Upload';
-import Train from './components/Train';
-import Predict from './components/Predict';
-import useStore from './store';
+import { useEffect, useMemo, useState } from 'react';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Dashboard from './pages/Dashboard';
+import Datasets from './pages/Datasets';
+import Preprocess from './pages/Preprocess';
+import Train from './pages/Train';
+import Experiments from './pages/Experiments';
+import Predict from './pages/Predict';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import ProtectedRoute from './components/ProtectedRoute';
+
+const SESSION_KEY = 'predicx_session_v2';
+
+function Toasts({ toasts }) {
+  return (
+    <div className="fixed right-4 top-20 z-[70] space-y-2">
+      {toasts.map((toast) => (
+        <div
+          key={toast.id}
+          className={`rounded-lg px-4 py-3 text-sm shadow-lg backdrop-blur ${
+            toast.type === 'error'
+              ? 'border border-rose-300/30 bg-rose-500/20 text-rose-100'
+              : 'border border-emerald-300/30 bg-emerald-500/20 text-emerald-100'
+          }`}
+        >
+          {toast.message}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AuthLayout({ notify }) {
+  const contextValue = useMemo(() => ({ notify }), [notify]);
+  return (
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,#164e63_0%,#020617_45%,#000000_100%)] text-white">
+      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(120deg,rgba(34,211,238,0.06),transparent_35%,rgba(56,189,248,0.08))]" />
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <Outlet context={contextValue} />
+      </main>
+    </div>
+  );
+}
+
+function AppLayout({ session, setSession, notify }) {
+  const outletValue = useMemo(() => ({ session, setSession, notify }), [session, setSession, notify]);
+
+  return (
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,#164e63_0%,#020617_45%,#000000_100%)] text-white">
+      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(120deg,rgba(34,211,238,0.06),transparent_35%,rgba(56,189,248,0.08))]" />
+      <Navbar session={session} setSession={setSession} />
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <Outlet context={outletValue} />
+      </main>
+    </div>
+  );
+}
 
 function App() {
-  const currentStep = useStore((state) => state.currentStep);
-  const uploadedFile = useStore((state) => state.uploadedFile);
-  const trainedModels = useStore((state) => state.trainedModels);
-
-  const renderStep = () => {
-    switch (currentStep) {
-      case 0:
-        return <Upload />;
-      case 1:
-        return <Train />;
-      case 2:
-        return <Predict />;
-      default:
-        return <Upload />;
+  const [session, setSession] = useState(() => {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) {
+      return {
+        uploadData: null,
+        targetColumn: '',
+        problemType: '',
+        trainResult: null,
+        stats: { totalTrainingRuns: 0, lastModel: '' },
+      };
     }
+
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {
+        uploadData: null,
+        targetColumn: '',
+        problemType: '',
+        trainResult: null,
+        stats: { totalTrainingRuns: 0, lastModel: '' },
+      };
+    }
+  });
+
+  const [toasts, setToasts] = useState([]);
+
+  useEffect(() => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  }, [session]);
+
+  const notify = (message, type = 'success') => {
+    const id = crypto.randomUUID();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 3000);
   };
 
   return (
-    <div className="min-h-screen w-screen bg-gradient-to-br from-black via-gray-900 to-black text-white relative flex flex-col overflow-x-hidden">
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-gold/5 to-transparent"></div>
-      <div className="flex-1 flex flex-col justify-center items-center relative z-10 w-full">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 bg-gradient-to-r from-gold via-yellow-300 to-gold bg-clip-text text-transparent">
-          PredicX - Machine Learning Predictor
-        </h1>
-        {/* Step Indicator */}
-        <div className="flex justify-center mb-8 w-full max-w-md">
-          <div className="flex items-center space-x-4">
-            <div className="flex flex-col items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-500 ${currentStep >= 0 ? 'bg-gold text-black' : 'bg-gray-700 text-white'}`}>
-                1
-              </div>
-              <span className="text-xs mt-1 text-white">Upload</span>
-            </div>
-            <div className={`w-16 h-1 transition-all duration-500 ${currentStep >= 1 ? 'bg-gold' : 'bg-gray-700'}`}></div>
-            <div className="flex flex-col items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-500 ${currentStep >= 1 ? 'bg-gold text-black' : 'bg-gray-700 text-white'}`}>
-                2
-              </div>
-              <span className="text-xs mt-1 text-white">Train</span>
-            </div>
-            <div className={`w-16 h-1 transition-all duration-500 ${currentStep >= 2 ? 'bg-gold' : 'bg-gray-700'}`}></div>
-            <div className="flex flex-col items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-500 ${currentStep >= 2 ? 'bg-gold text-black' : 'bg-gray-700 text-white'}`}>
-                3
-              </div>
-              <span className="text-xs mt-1 text-white">Predict</span>
-            </div>
-          </div>
-        </div>
-        <div className="flex justify-center w-full px-4">
-          <div className="w-full max-w-4xl transition-all duration-700 ease-in-out transform animate-slide-in">
-            {renderStep()}
-          </div>
-        </div>
-        {/* Display info if available */}
-        {uploadedFile && currentStep > 0 && (
-          <div className="mt-8 p-4 sm:p-6 bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg border border-gold/20 animate-fade-in w-full max-w-4xl">
-            <h2 className="text-lg sm:text-2xl font-bold mb-4 bg-gradient-to-r from-gold to-yellow-300 bg-clip-text text-transparent">Uploaded File Info</h2>
-            <p className="text-white text-sm sm:text-base">Rows: {uploadedFile.rows}</p>
-            <p className="text-white text-sm sm:text-base">Columns: {uploadedFile.columns.join(', ')}</p>
-          </div>
-        )}
-        {trainedModels.length > 0 && currentStep > 1 && (
-          <div className="mt-8 p-4 sm:p-6 bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg border border-gold/20 animate-fade-in w-full max-w-4xl">
-            <h2 className="text-lg sm:text-2xl font-bold mb-4 bg-gradient-to-r from-gold to-yellow-300 bg-clip-text text-transparent">Trained Models</h2>
-            {trainedModels.map((model, idx) => (
-              <div key={idx} className="mb-4 p-4 bg-gradient-to-r from-blue-900/50 to-purple-900/50 rounded border border-blue-500/20">
-                  <p className="text-white text-sm sm:text-base">Model: {model.model_name}</p>
-                  <div className="text-white text-sm sm:text-base">
-                    <p className="font-semibold">Metrics:</p>
-                    <ul className="list-disc list-inside">
-                      {Object.entries(model.metrics).map(([key, value]) => (
-                        <li key={key}>{key}: {typeof value === 'number' ? value.toFixed(4) : value}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+    <BrowserRouter>
+      <Toasts toasts={toasts} />
+      <Routes>
+        {/* Auth public routes */}
+        <Route element={<AuthLayout notify={notify} />}>
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+        </Route>
+
+        {/* Protected app routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<AppLayout session={session} setSession={setSession} notify={notify} />}>
+            <Route index element={<Dashboard />} />
+            <Route path="datasets" element={<Datasets />} />
+            <Route path="preprocess" element={<Preprocess />} />
+            <Route path="train" element={<Train />} />
+            <Route path="experiments" element={<Experiments />} />
+            <Route path="predict" element={<Predict />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
