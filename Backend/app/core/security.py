@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.models.db_models import User
 
-SECRET_KEY = os.getenv("JWT_SECRET", "predicx_super_secret_jwt_key_2026")
+SECRET_KEY = os.getenv("SECRET_KEY", "predicx_super_secret_jwt_key_2026")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 1440 # 24 hours
 

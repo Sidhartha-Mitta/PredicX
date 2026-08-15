@@ -91,7 +91,9 @@ function App() {
   }, [session]);
 
   const notify = (message, type = 'success') => {
-    const id = crypto.randomUUID();
+    const id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
