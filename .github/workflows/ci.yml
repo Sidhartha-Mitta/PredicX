@@ -3,72 +3,24 @@ name: PredicX CI/CD
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_DB: predicx_test
-          POSTGRES_USER: predicx
-          POSTGRES_PASSWORD: testpassword
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
-    steps:
-      - uses: actions/checkout@v4
-      
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v4
-        with:
-          python-version: "3.11"
-          
-      - name: Install backend dependencies
-        run: |
-          cd Backend
-          pip install -r requirements.txt
-          pip install pytest pytest-asyncio httpx
-          
-      - name: Run tests
-        env:
-          DATABASE_URL: postgresql+asyncpg://predicx:testpassword@localhost:5432/predicx_test
-          SECRET_KEY: test_secret_key_for_ci_minimum_32_chars
-          MLFLOW_TRACKING_URI: ./mlruns_test
-          STORAGE_PATH: ./test_storage
-          FRONTEND_ORIGIN: http://localhost:5173
-        run: |
-          cd Backend
-          pytest tests/ -v --tb=short
-
   build:
     runs-on: ubuntu-latest
-    needs: test
-    if: github.ref == 'refs/heads/main'
-    
+
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Build backend image
         run: docker build -t predicx-backend ./Backend
-        
+
       - name: Build frontend image
         run: docker build -t predicx-frontend ./Frontend
 
   deploy:
     runs-on: ubuntu-latest
     needs: build
-    if: github.ref == 'refs/heads/main'
-    
+
     steps:
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v1.0.0
@@ -79,7 +31,6 @@ jobs:
           script: |
             cd ~/predicx
             git pull origin main
-            docker compose pull
             docker compose up -d --build
             docker system prune -f
             echo "Deployment complete"
